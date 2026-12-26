@@ -8,13 +8,17 @@ import { levels } from "./config";
 import { update, useStore } from "./store";
 import { celebrate, sound } from "./effects";
 import { Product } from "./sprites";
+import { dropSlot } from "./drop";
 
 export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
   const board = g.current.board,
     cells = front(board);
   const [selected, select] = useState(-1),
     [tip, setTip] = useState<Move>(),
-    [warning, warn] = useState(false);
+    [warning, warn] = useState(false),
+    [hovered, setHovered] = useState<number>(),
+    [dragging, setDragging] = useState(-1);
+  const boardEl = useRef<HTMLElement>(null);
   const anim = useStore((s) => s.settings.Animaciones);
   const drag = useRef<{
     a: number;
@@ -23,6 +27,7 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
     y: number;
     el: HTMLElement;
     moved: boolean;
+    ghost?: HTMLElement;
   } | null>(null);
   const stuck = useMemo(() => blocked(board), [board]);
   const progress = Math.round(
@@ -63,16 +68,47 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
       setTip(undefined);
     } else if (selected >= 0) attempt(selected, i);
   }
+  function destination(x: number, y: number, from: number) {
+    const racks = Array.from(
+      boardEl.current?.querySelectorAll(".rack") ?? [],
+      (rack) => ({
+        box: rack.getBoundingClientRect(),
+        slots: Array.from(rack.querySelectorAll(".slot"), (slot) =>
+          slot.getBoundingClientRect(),
+        ),
+      }),
+    );
+    return dropSlot({ x, y }, from, racks, cells);
+  }
   function cancel() {
     const item = drag.current;
-    if (item) {
-      item.el.style.cssText = "";
-      drag.current = null;
-    }
+    if (!item) return;
+    drag.current = null;
+    item.ghost?.remove();
+    item.el.classList.remove("drag-source");
+    setHovered(undefined);
+    setDragging(-1);
+    if (item.el.hasPointerCapture(item.id))
+      item.el.releasePointerCapture(item.id);
+  }
+  function abort() {
+    if (drag.current?.moved) select(-1);
+    cancel();
   }
   useEffect(() => {
-    window.addEventListener("blur", cancel);
-    return () => window.removeEventListener("blur", cancel);
+    window.addEventListener("blur", abort);
+    window.addEventListener("pagehide", abort);
+    // Escape can open pause while a drag is active.
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") abort();
+    };
+    window.addEventListener("keydown", keydown);
+    return () => {
+      window.removeEventListener("blur", abort);
+      window.removeEventListener("pagehide", abort);
+      window.removeEventListener("keydown", keydown);
+      cancel();
+    };
   }, []);
   return (
     <main className={"game n" + board.length}>
@@ -84,7 +120,7 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
         </div>
         <span>{g.moves} mov.</span>
       </header>
-      <section className="board" inert={warning || stuck}>
+      <section ref={boardEl} className="board" inert={warning || stuck}>
         {board.map(([row, ...back], i) => (
           <motion.div
             className="rack"
@@ -113,6 +149,8 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
                     "slot " +
                     (selected === a ? "selected " : "") +
                     (valid ? "valid " : "") +
+                    (hovered === a ? "drop-hover " : "") +
+                    (dragging === a ? "drag-source " : "") +
                     (tip?.[1] === a ? "target" : "")
                   }
                   onClick={(e) => {
@@ -132,35 +170,55 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
                   }}
                   onPointerMove={(e) => {
                     const t = drag.current;
-                    if (!t || t.id !== e.pointerId || v < 0) return;
+                    if (!t || t.id !== e.pointerId) return;
                     const x = e.clientX - t.x,
                       y = e.clientY - t.y;
                     if (!t.moved && Math.hypot(x, y) < 6) return;
                     if (!t.moved) {
                       t.moved = true;
+                      if (v < 0) return;
                       select(a);
                       setTip(undefined);
                     }
-                    t.el.style.cssText =
-                      "z-index:20;pointer-events:none;transition:none;transform:translate(" +
-                      x +
-                      "px," +
-                      y +
-                      "px)";
+                    if (v < 0) return;
+                    if (!t.ghost) {
+                      const image = t.el.querySelector("img");
+                      if (image) {
+                        const start = image.getBoundingClientRect();
+                        const ghost = image.cloneNode(true) as HTMLImageElement;
+                        ghost.className = "drag-ghost";
+                        ghost.setAttribute("aria-hidden", "true");
+                        ghost.alt = "";
+                        ghost.style.width = start.width + "px";
+                        ghost.style.height = start.height + "px";
+                        ghost.style.left = start.left + "px";
+                        ghost.style.top = start.top + "px";
+                        document.body.append(ghost);
+                        t.ghost = ghost;
+                        setDragging(a);
+                      }
+                    }
+                    if (t.ghost)
+                      t.ghost.style.transform =
+                        "translate3d(" + x + "px," + y + "px,0)";
+                    setHovered(destination(e.clientX, e.clientY, a));
                   }}
-                  onPointerCancel={cancel}
+                  onPointerCancel={(e) => {
+                    if (drag.current?.id === e.pointerId) abort();
+                  }}
                   onLostPointerCapture={(e) => {
-                    if (drag.current?.id === e.pointerId) cancel();
+                    if (drag.current?.id === e.pointerId) abort();
                   }}
                   onPointerUp={(e) => {
                     const t = drag.current;
                     if (!t || t.id !== e.pointerId) return;
-                    const d = document
-                      .elementFromPoint(e.clientX, e.clientY)
-                      ?.closest<HTMLElement>("[data-slot]")?.dataset.slot;
+                    const d =
+                      t.moved && v >= 0
+                        ? destination(e.clientX, e.clientY, a)
+                        : undefined;
                     cancel();
                     if (t.moved) {
-                      if (d == null || !attempt(a, Number(d))) select(-1);
+                      if (d == null || !attempt(a, d)) select(-1);
                     } else tap(a);
                   }}
                 >

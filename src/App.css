@@ -573,3 +573,20 @@ footer b {
     width: 63dvh;
   }
 }
+
+/* The dragged product floats above every rack, without moving the hit box. */
+.drag-source > div { opacity: 0; }
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 6px 6px #260d00b8);
+  will-change: transform;
+}
+.slot.drop-hover:before {
+  background: #d7ff7355;
+  border: 2px solid #dbff78;
+  box-shadow: 0 0 9px #e6ff78;
+}
