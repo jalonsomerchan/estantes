@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, MotionConfig } from "motion/react";
 import {
   Settings,
@@ -10,7 +10,8 @@ import {
   House,
   RotateCcw,
 } from "lucide-react";
-import { useStore, update } from "./store";
+import { useStore, update, saveForUpdate } from "./store";
+import { hasPwaUpdate, subscribePwaUpdate } from "./pwa";
 import { Board } from "./Board";
 import { Product } from "./sprites";
 import { begin } from "./history";
@@ -32,6 +33,16 @@ export default function App() {
   const [panel, show] = useState("");
   const win = game && won(game.current.board);
   const title = win && active ? "¡Victoria!" : panel;
+  const pwaUpdate = useSyncExternalStore(subscribePwaUpdate, hasPwaUpdate);
+  const reloading = useRef(false);
+  useEffect(() => {
+    // A paused game resumes from the home screen rather than unpausing.
+    if (!pwaUpdate || reloading.current || !useStore.persist?.hasHydrated()) return;
+    if (active ? title !== "Pausa" : !!title) return;
+    if (!saveForUpdate()) return;
+    reloading.current = true;
+    window.location.reload();
+  }, [pwaUpdate, active, title]);
   function start(level: Level) {
     update({ game: begin(level), active: true });
     show("");
@@ -70,6 +81,11 @@ export default function App() {
         }}
       >
         <div className="scene" />
+        {pwaUpdate && active && !title && (
+          <aside className="pwa-update-notice" role="status">
+            Actualización lista · se aplicará al pausar
+          </aside>
+        )}
         <div inert={!!title}>
           {active && game ? (
             <GameBoard game={game} pause={() => show("Pausa")} />

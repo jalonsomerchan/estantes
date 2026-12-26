@@ -6,6 +6,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      injectRegister: false,
       manifest: {
         name: "Estantes",
         short_name: "Estantes",
@@ -26,7 +27,7 @@ export default defineConfig({
           },
         ],
       },
-      workbox: { globPatterns: ["**/*.{html,js,css,woff2,mp3,webp,png}"] },
+      workbox: { globPatterns: ["**/*.{html,js,css,woff2,mp3,webp,png}"], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true },
     }),
   ],
 });

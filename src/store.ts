@@ -14,3 +14,14 @@ export const useStore = create<State>()(
   }),
 );
 export const update = useStore.setState;
+
+// Persist the exact current Zustand state before a safe version reload.
+export function saveForUpdate() {
+  try {
+    const state = { ...useStore.getState(), active: false };
+    localStorage.setItem("estantes-v1", JSON.stringify({ state, version: 0 }));
+    return true;
+  } catch {
+    return false;
+  }
+}

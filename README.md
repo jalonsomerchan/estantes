@@ -23,3 +23,7 @@ Los parámetros están en [src/config.ts](src/config.ts). Cada tipo ocupa tres p
 [generator.ts](src/generator.ts) baraja el catálogo y descarta las distribuciones que no tienen un recorrido comprobado con [rules.ts](src/rules.ts). [solver.ts](src/solver.ts) busca secuencias que eliminan un trío o descubren una fila. Una pista usa el recorrido certificado mientras coincida con las jugadas y vuelve a buscar si el jugador se desvía. La búsqueda tiene un presupuesto limitado. Si se agota, se ofrece deshacer o reiniciar sin gastar pista. La detección de bloqueos comprueba si se podrían liberar las filas restantes incluso suponiendo que fuese posible agrupar todos los tríos visibles.
 
 El almacenamiento local conserva una partida y los ajustes. El historial retiene los últimos 100 movimientos. Deshacer no devuelve las pistas gastadas. Reiniciar recupera el tablero original. Otra partida genera una distribución nueva.
+
+### Actualizaciones de la PWA
+
+La aplicación comprueba versiones nuevas al arrancar, al recuperar el foco o la conexión y una vez por minuto en primer plano, sin reutilizar la caché HTTP del service worker. Si hay una nueva versión instalada, espera hasta la portada o una pausa para recargar, conservando el progreso y los ajustes. No borra los datos locales y mantiene el funcionamiento sin conexión. `npm run test:pwa` reproduce la actualización con la caché HTTP de GitHub Pages.
