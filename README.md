@@ -2,6 +2,10 @@
 
 Puzle de ordenar productos en una tienda. Elige la dificultad y reúne tres productos idénticos en la misma fila. Puedes arrastrar o tocar primero el producto y después el destino. Solo se puede mover la fila delantera.
 
+## Despliegue
+
+El sitio se publica en [estantes.alon.one](https://estantes.alon.one) mediante GitHub Pages. Cada push a `master` compila la app y despliega `dist` con GitHub Actions. En la configuración del repositorio, activa Pages con **GitHub Actions** como origen. Configura los registros DNS del dominio para GitHub Pages y activa **Enforce HTTPS** cuando GitHub lo permita. El archivo `CNAME` conserva el dominio en los despliegues.
+
 ## Desarrollo
 
 Se ha probado con Node 24. Instala con `npm ci` y ejecuta `npm run dev`. Para probar la PWA, ejecuta `npm run build` y `npm run preview`. En producción sirve el contenido de `dist` en la raíz de un sitio HTTPS. La primera visita debe tener conexión hasta que se complete la instalación del service worker.

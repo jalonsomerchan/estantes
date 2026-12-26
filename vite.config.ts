@@ -10,6 +10,8 @@ export default defineConfig({
         name: "Estantes",
         short_name: "Estantes",
         lang: "es",
+        start_url: "/",
+        scope: "/",
         display: "standalone",
         background_color: "#854022",
         theme_color: "#854022",
