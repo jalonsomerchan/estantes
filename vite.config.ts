@@ -15,11 +15,16 @@ export default defineConfig({
         display: "standalone",
         background_color: "#854022",
         theme_color: "#854022",
-        icons: [192, 512].map((s) => ({
-          src: "/" + s + ".png",
-          sizes: s + "x" + s,
-          type: "image/png",
-        })),
+        icons: [
+          { src: "/192.png", sizes: "192x192", type: "image/png" },
+          { src: "/512.png", sizes: "512x512", type: "image/png" },
+          {
+            src: "/maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
       },
       workbox: { globPatterns: ["**/*.{html,js,css,woff2,mp3,webp,png}"] },
     }),
