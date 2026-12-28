@@ -27,3 +27,7 @@ El almacenamiento local conserva una partida y los ajustes. El historial retiene
 ### Actualizaciones de la PWA
 
 La aplicación comprueba versiones nuevas al arrancar, al recuperar el foco o la conexión y una vez por minuto en primer plano, sin reutilizar la caché HTTP del service worker. Si hay una nueva versión instalada, espera hasta la portada o una pausa para recargar, conservando el progreso y los ajustes. No borra los datos locales y mantiene el funcionamiento sin conexión. `npm run test:pwa` reproduce la actualización con la caché HTTP de GitHub Pages.
+
+## Analítica agregada
+
+Analítica de juego: contamos aperturas, acciones y resultados agregados, además del tipo de dispositivo y navegador. No guardamos tu IP, User-Agent completo ni identificadores en la analítica, ni usamos cookies de medición. Respetamos DNT y GPC del navegador. Los eventos solo se envían desde el dominio HTTPS oficial; la red o el bloqueador de privacidad nunca impiden jugar. No se mide a personas únicas.

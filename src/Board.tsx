@@ -1,3 +1,4 @@
+import { track, completion } from "./analytics";
 import { blocked } from "./solver";
 import { useMemo, useRef, useState, useEffect } from "react";
 import { motion } from "motion/react";
@@ -58,6 +59,7 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
       celebrate(won(next.current.board), el);
     } else sound(1);
     reset();
+    if (won(next.current.board) && !won(board)) completion({ duration_ms: next.seconds * 1000 });
     update({ game: next });
     return true;
   }
@@ -259,6 +261,7 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
             sound();
             setTip(m);
             select(m[0]);
+            track("hint_used");
             update({ game: { ...g, hints: g.hints + 1 } });
           }}
         >
@@ -271,6 +274,7 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
             cancel();
             reset();
             sound();
+            if (g.history.length) track("undo_used");
             update({ game: undo(g) });
           }}
         >
@@ -298,7 +302,8 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
             className="pill"
             onClick={() => {
               reset();
-              update({ game: undo(g) });
+              if (g.history.length) track("undo_used");
+            update({ game: undo(g) });
             }}
           >
             Deshacer
@@ -307,6 +312,8 @@ export function Board({ game: g, pause }: { game: Game; pause: () => void }) {
             className="pill red"
             onClick={() => {
               reset();
+              track("restart");
+              track("game_start");
               update({
                 game: {
                   ...g,

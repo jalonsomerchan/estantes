@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, MotionConfig } from "motion/react";
 import {
@@ -44,6 +45,7 @@ export default function App() {
     window.location.reload();
   }, [pwaUpdate, active, title]);
   function start(level: Level) {
+    track("game_start");
     update({ game: begin(level), active: true });
     show("");
   }
@@ -159,6 +161,8 @@ export default function App() {
                   <button
                     className="pill"
                     onClick={() => {
+                      track("restart");
+                      track("game_start");
                       update({
                         game: {
                           ...game,
@@ -205,7 +209,8 @@ export default function App() {
                     </button>
                   ),
                 )}
-              {panel === "Cómo jugar" && (
+              {panel === "Ajustes" && <p style={{fontSize: "0.8rem", lineHeight: 1.4}}>Analítica de juego: contamos aperturas, acciones y resultados agregados, además del tipo de dispositivo y navegador. No guardamos tu IP, User-Agent completo ni identificadores en la analítica, ni usamos cookies de medición. Respetamos DNT y GPC del navegador.</p>}
+{panel === "Cómo jugar" && (
                 <>
                   <div className="example">
                     {[1, 2, 3].map((i) => (

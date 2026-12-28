@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
@@ -19,3 +20,5 @@ requestAnimationFrame(() => {
   splash.classList.add("leaving");
   window.setTimeout(() => splash.remove(), 240);
 });
+
+track("page_view");
